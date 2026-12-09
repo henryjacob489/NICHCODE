@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  # PostgreSQL database
+  db:
+    image: postgres:16-alpine
+    container_name: teachers_aid_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-teachers_aid}
+      POSTGRES_USER: ${POSTGRES_USER:-teachers_aid}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-teachers_aid} -d ${POSTGRES_DB:-teachers_aid}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - teachers_aid_network
+
+  # Backend API
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: teachers_aid_api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-teachers_aid}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-teachers_aid}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_TTL_HOURS: ${JWT_TTL_HOURS:-720}
+      MINISTRY_KEY: ${MINISTRY_KEY}
+      VENDOR_KEY: ${VENDOR_KEY}
+      SEED_DEMO: ${SEED_DEMO:-0}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    networks:
+      - teachers_aid_network
+
+  # Nginx reverse proxy with SSL
+  nginx:
+    image: nginx:alpine
+    container_name: teachers_aid_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+      - ./certbot/www:/var/www/certbot:ro
+    depends_on:
+      - api
+    networks:
+      - teachers_aid_network
+
+  # Certbot for automatic SSL certificates
+  certbot:
+    image: certbot/certbot
+    container_name: teachers_aid_certbot
+    restart: unless-stopped
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt
+      - ./certbot/www:/var/www/certbot
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew; sleep 12h & wait $${!}; done'"
+
+volumes:
+  postgres_data:
+
+networks:
+  teachers_aid_network:
+    driver: bridge
