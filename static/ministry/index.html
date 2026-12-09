@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12A594">
+  <title>Ministry console · Teacher's Aid</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Ministry of Education</h1>
+      <p class="sub">Teacher's Aid · TRCN compliance register (read-only)</p>
+    </div>
+    <div class="key">
+      <input id="ministryKey" type="password" placeholder="Ministry key" autocomplete="off">
+      <button id="connect">Connect</button>
+      <span id="status" class="status">not connected</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="stats" id="stats" hidden>
+      <article class="stat"><span id="statSchools">0</span><small>Schools</small></article>
+      <article class="stat"><span id="statTeachers">0</span><small>Teachers</small></article>
+      <article class="stat ok"><span id="statProvided">0</span><small>TRCN provided</small></article>
+      <article class="stat bad"><span id="statMissing">0</span><small>TRCN missing</small></article>
+      <article class="stat"><span id="statRate">0%</span><small>Compliance</small></article>
+    </section>
+
+    <section class="card">
+      <div class="filters">
+        <label>Search <input id="q" placeholder="school, teacher or TRCN number"></label>
+        <label>Status
+          <select id="statusFilter">
+            <option value="">All</option>
+            <option value="provided">TRCN provided</option>
+            <option value="missing">TRCN missing</option>
+          </select>
+        </label>
+        <label>School code <input id="schoolFilter" placeholder="e.g. SEC-0001"></label>
+        <button id="refresh" class="ghost">Refresh</button>
+        <button id="export" class="ghost">Download CSV</button>
+      </div>
+
+      <table id="register">
+        <thead>
+          <tr><th>School</th><th>Code</th><th>Teacher</th><th>TRCN number</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p id="empty" class="hint" hidden>Nobody matches this filter.</p>
+    </section>
+
+    <p class="hint">
+      This console only ever receives the school, the teacher's name, their TRCN number and
+      whether it was provided. Student records are never sent here.
+    </p>
+    <pre id="log" class="log" aria-live="polite"></pre>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

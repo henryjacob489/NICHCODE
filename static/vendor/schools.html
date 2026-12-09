@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4257D6">
+  <title>Manage Schools · NICH TECHNOLOGY LTD</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>NICH TECHNOLOGY LTD</h1>
+      <p class="sub">Teacher's Aid Vendor Console</p>
+    </div>
+    <div class="key">
+      <input id="vendorKey" type="password" placeholder="Vendor key" autocomplete="off">
+      <button id="connect">Connect</button>
+      <span id="status" class="status">not connected</span>
+    </div>
+  </header>
+
+  <nav class="breadcrumb">
+    <a href="index.html">Home</a> / <span>Manage Schools</span>
+  </nav>
+
+  <main>
+    <section class="card">
+      <div class="row">
+        <h2>Registered Schools</h2>
+        <button id="refresh" class="ghost">Refresh</button>
+      </div>
+      <table id="schools">
+        <thead>
+          <tr><th>Code</th><th>Name</th><th>Type</th><th>Licence</th><th>Teachers</th><th>Actions</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p id="empty" class="hint" hidden>No schools yet. <a href="register.html">Register one</a>.</p>
+    </section>
+
+    <section class="card" id="detail" hidden>
+      <div class="row">
+        <h2 id="detailTitle">School</h2>
+        <button id="closeDetail" class="ghost">Close</button>
+      </div>
+      <div class="grid">
+        <label>Renew (days) <input id="renewDays" type="number" value="365" min="1" max="3650"></label>
+        <button id="renew">Renew licence</button>
+        <label>New admin PIN <input id="newAdminPin" type="password" minlength="4" placeholder="at least 4 characters"></label>
+        <button id="setPin">Set admin PIN</button>
+      </div>
+
+      <h3>Add a teacher</h3>
+      <form id="teacherForm" class="grid">
+        <label>Name <input id="tName" required></label>
+        <label>Username <input id="tUser" required></label>
+        <label>PIN <input id="tPin" type="password" minlength="4" required></label>
+        <label>TRCN number <input id="tTrcn" placeholder="TRCN/2026/00001"></label>
+        <button type="submit">Add teacher</button>
+      </form>
+
+      <h3>Staff</h3>
+      <ul id="teachers" class="staff"></ul>
+    </section>
+
+    <pre id="log" class="log" aria-live="polite"></pre>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

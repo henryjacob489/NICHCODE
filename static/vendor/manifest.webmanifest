@@ -1,0 +1,24 @@
+{
+  "name": "NICH TECHNOLOGY LTD · Teacher's Aid Vendor Console",
+  "short_name": "TA Vendor",
+  "start_url": "/console/",
+  "scope": "/console/",
+  "display": "standalone",
+  "background_color": "#f5f7fc",
+  "theme_color": "#4257D6",
+  "description": "Register schools, issue codes and manage licences for Teacher's Aid.",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

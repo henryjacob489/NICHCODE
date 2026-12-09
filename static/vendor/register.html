@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4257D6">
+  <title>Register Schools · NICH TECHNOLOGY LTD</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>NICH TECHNOLOGY LTD</h1>
+      <p class="sub">Teacher's Aid Vendor Console</p>
+    </div>
+    <div class="key">
+      <input id="vendorKey" type="password" placeholder="Vendor key" autocomplete="off">
+      <button id="connect">Connect</button>
+      <span id="status" class="status">not connected</span>
+    </div>
+  </header>
+
+  <nav class="breadcrumb">
+    <a href="index.html">Home</a> / <span>Register Schools</span>
+  </nav>
+
+  <main>
+    <section class="card">
+      <h2>Register a School</h2>
+      <form id="createForm">
+        <label>School name <input id="name" required minlength="2" placeholder="Science Day Private Secondary School, Jos"></label>
+        <label>Type
+          <select id="type">
+            <option value="secondary">Secondary</option>
+            <option value="primary">Primary</option>
+            <option value="both">Both (two codes)</option>
+          </select>
+        </label>
+        <label>Admin username <input id="adminUser" value="admin"></label>
+        <label>Admin PIN <input id="adminPin" type="password" minlength="4" required placeholder="at least 4 characters"></label>
+        <label>Licence (days) <input id="days" type="number" value="365" min="1" max="3650"></label>
+        <button type="submit">Create school</button>
+      </form>
+      <p class="hint">A "Both" school is issued two codes — one for Primary, one for Secondary — each with its own admin, roster and licence.</p>
+    </section>
+
+    <section class="card">
+      <h3>Vendor Key Required</h3>
+      <p class="hint">Enter your vendor key in the header and click <strong>Connect</strong> before registering schools. The vendor key authenticates you as NICH TECHNOLOGY LTD for all school management operations.</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

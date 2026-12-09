@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4257D6">
+  <title>NICH TECHNOLOGY LTD · Vendor Console</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>NICH TECHNOLOGY LTD</h1>
+      <p class="sub">Teacher's Aid Vendor Console</p>
+    </div>
+    <div class="key">
+      <input id="vendorKey" type="password" placeholder="Vendor key" autocomplete="off">
+      <button id="connect">Connect</button>
+      <span id="status" class="status">not connected</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="card hero">
+      <h2>Welcome to NICH TECHNOLOGY LTD</h2>
+      <p class="hint">Teacher's Aid Vendor Console — School onboarding, licensing, and staff management.</p>
+    </section>
+
+    <section class="card grid-nav">
+      <a class="nav-card" href="register.html">
+        <div class="nav-icon">➕</div>
+        <h3>Register Schools</h3>
+        <p>Create new school accounts, set admin credentials, and issue license periods.</p>
+      </a>
+
+      <a class="nav-card" href="schools.html">
+        <div class="nav-icon">📋</div>
+        <h3>Manage Schools</h3>
+        <p>View all registered schools, renew licenses, reset admin logins, and manage teachers.</p>
+      </a>
+    </section>
+
+    <section class="card">
+      <h3>Vendor Key Authentication</h3>
+      <p class="hint">Enter your vendor key above and click <strong>Connect</strong> to access the console. The key is required for all vendor operations and is configured on the server (environment variable <code>VENDOR_KEY</code>, default: <code>vendor-dev-key</code>).</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
