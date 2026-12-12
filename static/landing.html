@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NICH TECHNOLOGY LTD | Innovative Software Solutions</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            line-height: 1.6;
+        }
+        a { text-decoration: none; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+        .text-center { text-align: center; }
+
+        header { padding: 80px 0; }
+        .brand { font-size: 2rem; font-weight: 800; color: #fff; margin-bottom: 20px; letter-spacing: -1px; }
+        .brand span { color: #3b82f6; }
+        h1 { font-size: 3rem; font-weight: 800; margin-bottom: 20px; line-height: 1.2; }
+        .gradient-text {
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .subtitle { color: #94a3b8; font-size: 1.2rem; max-width: 800px; margin: 0 auto 40px auto; }
+        
+        .btn {
+            display: inline-block; background-color: #2563eb; color: white;
+            padding: 15px 32px; border-radius: 50px; font-weight: 600;
+            transition: background 0.3s;
+        }
+        .btn:hover { background-color: #1d4ed8; }
+
+        section { padding: 60px 0; }
+        h2 { font-size: 2rem; text-align: center; margin-bottom: 40px; }
+        .grid { display: grid; grid-template-columns: 1fr; gap: 30px; }
+        
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 30px;
+            transition: transform 0.3s;
+        }
+        .card:hover { transform: translateY(-5px); border-color: #3b82f6; }
+        .card img { width: 100%; height: 200px; object-fit: cover; border-radius: 12px; margin-bottom: 20px; }
+        .card h3 { font-size: 1.5rem; margin-bottom: 10px; color: #fff; }
+        .card p { color: #94a3b8; font-size: 0.95rem; }
+
+        .ceo-card {
+            background: #1e293b; border: 1px solid #334155;
+            border-radius: 20px; padding: 40px;
+            display: flex; flex-direction: column; align-items: center; gap: 30px;
+            max-width: 800px; margin: 0 auto;
+        }
+        .ceo-img-container {
+            width: 150px; height: 150px; border-radius: 50%;
+            border: 4px solid #3b82f6; overflow: hidden; flex-shrink: 0;
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.4);
+        }
+        .ceo-img-container img { width: 100%; height: 100%; object-fit: cover; }
+        .ceo-info h3 { font-size: 1.8rem; margin-bottom: 5px; }
+        .ceo-info h4 { color: #3b82f6; font-weight: 600; margin-bottom: 15px; }
+        .ceo-info p { color: #94a3b8; }
+
+        footer { border-top: 1px solid #1e293b; padding: 30px 0; margin-top: 60px; text-align: center; color: #64748b; font-size: 0.9rem; }
+
+        @media (min-width: 768px) {
+            h1 { font-size: 4rem; }
+            .grid { grid-template-columns: repeat(3, 1fr); }
+            .ceo-card { flex-direction: row; text-align: left; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="text-center container">
+        <div class="brand">NICH<span>TECH</span></div>
+        <h1>Building the Future of <br><span class="gradient-text">African Software</span></h1>
+        <p class="subtitle">
+            NICH TECHNOLOGY LTD is a premier software development company dedicated to solving real-world challenges across Africa. We leverage cutting-edge Artificial Intelligence to empower educators, democratize legal access, and revolutionize agriculture.
+        </p>
+        <a href="#products" class="btn">Explore Our Products</a>
+    </header>
+
+    <section id="products" class="container">
+        <h2>Our Ecosystem of Intelligent Apps</h2>
+        <div class="grid">
+            
+            <div class="card">
+                <img src="/static/images/teachersaid.jpg" alt="Teacher's Aid">
+                <h3>Teacher's Aid</h3>
+                <p>A comprehensive school management and compliance platform. It streamlines student records, automates result compilation, and ensures seamless TRCN compliance for educational institutions across Nigeria.</p>
+            </div>
+
+            <div class="card">
+                <img src="/static/images/legalease.png" alt="LegalEase AI">
+                <h3>LegalEase AI</h3>
+                <p>Democratizing legal access for everyone. Chat with our AI assistant for instant legal guidance. We bridge the gap by connecting those who cannot afford a traditional lawyer with pro-bono professionals and legal organizations.</p>
+            </div>
+
+            <div class="card">
+                <img src="/static/images/agrotech.jpg" alt="Agro Tech">
+                <h3>Agro Tech</h3>
+                <p>The ultimate AI companion for farmers. Scan crops or describe farm challenges to our AI for instant diagnosis and treatment plans. We also connect farmers directly with verified, local agro-dealers.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="container">
+        <div class="ceo-card">
+            <div class="ceo-img-container">
+                <img src="/static/images/ceo.png" alt="Engr. Jacob Nenchin Gadima">
+            </div>
+            <div class="ceo-info">
+                <h3>Engr. JACOB NENCHIN GADIMA</h3>
+                <h4>Founder & Chief Executive Officer</h4>
+                <p>With a deep passion for technology and a vision to transform Africa's digital landscape, Engr. Jacob leads the NICH TECHNOLOGY team. His dedication to innovation drives our mission to build impactful AI solutions that solve everyday problems for millions of people.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 NICH TECHNOLOGY LTD. All rights reserved.</p>
+        <p>Empowering Africa through Technology.</p>
+    </footer>
+
+</body>
+</html>
