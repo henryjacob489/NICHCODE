@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import settings
 from .db import Base, make_engine, make_session_factory
-from .routers import auth, ministry, portal, schools, sync, vendor
+from .routers import ai, auth, ministry, portal, schools, sync, vendor
 from .seed import seed_demo
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
@@ -47,6 +47,7 @@ def create_app(database_url: str | None = None, *, seed: bool | None = None) -> 
     app.include_router(vendor.router)
     app.include_router(schools.router)
     app.include_router(portal.router)
+    app.include_router(ai.router, prefix="/api")
 
     # Serve the PWA consoles
     console_dir = STATIC_DIR / "vendor"
@@ -75,3 +76,4 @@ def create_app(database_url: str | None = None, *, seed: bool | None = None) -> 
         seed_demo(session_factory)
 
     return app
+app = create_app()
