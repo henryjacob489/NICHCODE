@@ -89,7 +89,7 @@ def _get_gemini_model():
 
     genai.configure(api_key=api_key)
     model_name = _get_best_available_model()
-    return genai.GenerativeModel(model_name)
+    return genai.AsyncGenerativeModel(model_name)
 
 
 def _build_system_prompt(kind: str) -> str:
@@ -157,7 +157,7 @@ Content Type: {body.kind}
 Generate the content now. Return ONLY the JSON object."""
 
     try:
-        response = model.generate_content(
+        response = await model.generate_content(
             [system_prompt, user_prompt],
             generation_config=genai.GenerationConfig(
                 temperature=0.7,

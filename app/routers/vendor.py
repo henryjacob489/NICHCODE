@@ -208,6 +208,19 @@ def list_teachers(code: str, db: Session = Depends(get_db)) -> list[TeacherOut]:
     ]
 
 
+@router.delete(
+    "/schools/{code}",
+    dependencies=[Depends(require_vendor)],
+)
+def delete_school(code: str, db: Session = Depends(get_db)) -> dict:
+    school = db.query(School).filter(School.code == code.strip().upper()).first()
+    if school is None:
+        raise HTTPException(status_code=404, detail="School not found.")
+    db.delete(school)
+    db.commit()
+    return {"ok": True, "deleted": code.strip().upper()}
+
+
 @router.post(
     "/schools/{code}/teachers",
     response_model=TeacherOut,

@@ -14,6 +14,45 @@ function log(message) {
   }
 }
 
+let staffPollInterval = null;
+
+function startStaffPolling(code) {
+  stopStaffPolling();
+  staffPollInterval = setInterval(async () => {
+    if (!selected) return;
+    try {
+      const teachers = await api(`/vendor/schools/${code}/teachers`);
+      renderTeachers(teachers);
+      await loadSchools();
+    } catch (error) {
+    }
+  }, 5000);
+}
+
+function stopStaffPolling() {
+  if (staffPollInterval) {
+    clearInterval(staffPollInterval);
+    staffPollInterval = null;
+  }
+}
+
+async function deleteSchool(code) {
+  if (!confirm(`Delete school ${code}? This cannot be undone.`)) return;
+  try {
+    await api(`/vendor/schools/${code}`, { method: 'DELETE' });
+    log(`deleted ${code}`);
+    if (selected === code) {
+      const detailEl = $('detail');
+      if (detailEl) detailEl.hidden = true;
+      selected = null;
+      stopStaffPolling();
+    }
+    await loadSchools();
+  } catch (error) {
+    log(`delete failed: ${error.message}`);
+  }
+}
+
 async function api(path, options = {}) {
   const response = await fetch(path, {
     ...options,
@@ -62,6 +101,7 @@ function renderSchools(schools) {
       <td class="actions">
         <button class="ghost" data-open="${school.code}">Open</button>
         <button class="ghost" data-copy="${school.code}">Copy code</button>
+        <button class="ghost danger" data-delete="${school.code}">Delete</button>
       </td>`;
     body.appendChild(row);
   }
@@ -74,6 +114,9 @@ function renderSchools(schools) {
       await navigator.clipboard.writeText(button.dataset.copy);
       log(`copied ${button.dataset.copy}`);
     });
+  });
+  body.querySelectorAll('[data-delete]').forEach((button) => {
+    button.addEventListener('click', () => deleteSchool(button.dataset.delete));
   });
 }
 
@@ -111,9 +154,14 @@ async function openSchool(code) {
     if (detailTitleEl) detailTitleEl.textContent = `${school.name} · ${school.code}`;
     const renewDaysEl = $('renewDays');
     if (renewDaysEl) renewDaysEl.value = 365;
+    const adminUserEl = $('adminUsername');
+    if (adminUserEl) adminUserEl.value = school.admin_username;
+    const adminPinEl = $('adminPin');
+    if (adminPinEl) adminPinEl.value = '********';
     const teachers = await api(`/vendor/schools/${code}/teachers`);
     renderTeachers(teachers);
     if (detailEl) detailEl.scrollIntoView({ behavior: 'smooth' });
+    startStaffPolling(code);
   } catch (error) {
     log(`could not open ${code}: ${error.message}`);
   }
@@ -245,6 +293,7 @@ function initSchoolsPage() {
       const detailEl = $('detail');
       if (detailEl) detailEl.hidden = true;
       selected = null;
+      stopStaffPolling();
     });
   }
 }

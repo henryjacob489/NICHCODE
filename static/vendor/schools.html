@@ -46,6 +46,10 @@
         <button id="closeDetail" class="ghost">Close</button>
       </div>
       <div class="grid">
+        <label>Admin username <input id="adminUsername" readonly></label>
+        <label>Admin PIN <input id="adminPin" type="password" readonly placeholder="PIN is hashed; set new PIN below"></label>
+      </div>
+      <div class="grid">
         <label>Renew (days) <input id="renewDays" type="number" value="365" min="1" max="3650"></label>
         <button id="renew">Renew licence</button>
         <label>New admin PIN <input id="newAdminPin" type="password" minlength="4" placeholder="at least 4 characters"></label>
