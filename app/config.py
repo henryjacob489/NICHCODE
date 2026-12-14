@@ -13,6 +13,16 @@ from __future__ import annotations
 
 import os
 
+# Local (non-Docker) runs: load backend/.env so GEMINI_API_KEY and friends are
+# actually read. Docker / gunicorn already inject real environment variables,
+# in which case load_dotenv finds no file and does nothing.
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv()
+except Exception:  # pragma: no cover - python-dotenv is optional at import time
+    pass
+
 
 class Settings:
     def __init__(self) -> None:

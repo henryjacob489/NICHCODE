@@ -5,20 +5,45 @@ Uses Google's Gemini API to generate lesson notes and exam questions.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
+from functools import lru_cache
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 try:
-    import google.generativeai as genai
+    from google import genai
+    from google.genai import types
 except Exception:  # pragma: no cover - optional dependency at import time
     genai = None
+    types = None
 
 
 router = APIRouter(prefix="/ai", tags=["ai"])
+
+# One fast Flash model, overridable. The client is built once (cached) instead
+# of listing models on every request, which added a Google round-trip to
+# every Generate tap.
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
+
+
+@lru_cache(maxsize=1)
+def _get_client() -> genai.Client:
+    if genai is None:
+        raise HTTPException(
+            status_code=503,
+            detail="google-genai package not installed. Add it to requirements.txt.",
+        )
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key or api_key == "your-gemini-api-key-here":
+        raise HTTPException(
+            status_code=503,
+            detail="GEMINI_API_KEY not configured on the server.",
+        )
+    return genai.Client(api_key=api_key)
 
 
 class GenerateRequest(BaseModel):
@@ -26,7 +51,9 @@ class GenerateRequest(BaseModel):
     class_name: str = Field(min_length=1, max_length=50, alias="class")
     term: str = Field(min_length=1, max_length=50)
     topic: str = Field(min_length=1, max_length=200)
-    kind: Literal["lessonNote", "exam"] = "lessonNote"
+    # The app sends lessonNote / lessonPlan / examQuestions. This used to only
+    # accept lessonNote / exam, so the other two failed instantly with 422.
+    kind: Literal["lessonNote", "lessonPlan", "examQuestions"] = "lessonNote"
 
 
 class MediaItem(BaseModel):
@@ -42,54 +69,6 @@ class GenerateResponse(BaseModel):
     title: str
     content: str
     media: list[MediaItem] = Field(default_factory=list)
-
-
-def _get_best_available_model() -> str:
-    """Find the best available Gemini model using a priority fallback list."""
-    preferred_models = [
-        "models/gemini-flash-latest",
-        "models/gemini-2.0-flash",
-        "models/gemini-1.5-flash-latest",
-        "models/gemini-1.5-flash",
-    ]
-
-    try:
-        available_models = [m.name for m in genai.list_models() if "generateContent" in m.supported_generation_methods]
-    except Exception:
-        available_models = []
-
-    # Check preferred models in order
-    for model in preferred_models:
-        if model in available_models:
-            return model
-
-    # Fallback: first available model containing "flash"
-    for model in available_models:
-        if "flash" in model.lower():
-            return model
-
-    # Ultimate fallback
-    return "models/gemini-flash-latest"
-
-
-def _get_gemini_model():
-    """Initialize and return the Gemini model with dynamic model selection."""
-    if genai is None:
-        raise HTTPException(
-            status_code=503,
-            detail="google-generativeai package not installed. Add it to requirements.txt.",
-        )
-
-    api_key = os.getenv("GEMINI_API_KEY")
-    if not api_key:
-        raise HTTPException(
-            status_code=503,
-            detail="GEMINI_API_KEY not configured. Set it in your environment.",
-        )
-
-    genai.configure(api_key=api_key)
-    model_name = _get_best_available_model()
-    return genai.AsyncGenerativeModel(model_name)
 
 
 def _build_system_prompt(kind: str) -> str:
@@ -127,7 +106,21 @@ Include:
 - References to Nigerian curriculum (WAEC/NECO/UBE)
 
 Format content as clean markdown with headings (##, ###), bullet points, and numbered lists."""
-    else:  # exam
+    elif kind == "lessonPlan":
+        specific = """
+Generate a detailed lesson plan for a Nigerian secondary school class.
+Include:
+- Lesson title, class, subject, term and duration
+- Behavioural objectives (what learners will be able to do)
+- Previous knowledge / entry behaviour
+- Instructional materials and aids
+- Lesson structure: introduction, development (step by step with teacher and learner activities), and conclusion
+- Presentation outline for each step, with time allocation
+- Evaluation questions and assignment
+- References to Nigerian curriculum (WAEC/NECO/UBE)
+
+Format content as clean markdown with headings (##, ###), bullet points, and numbered lists."""
+    else:  # examQuestions
         specific = """
 Generate examination questions for a Nigerian secondary school class.
 Include:
@@ -145,7 +138,7 @@ Format content as clean markdown with clear sections for each question type."""
 @router.post("/generate", response_model=GenerateResponse)
 async def generate_content(body: GenerateRequest) -> GenerateResponse:
     """Generate educational content using Gemini AI."""
-    model = _get_gemini_model()
+    client = _get_client()
     system_prompt = _build_system_prompt(body.kind)
 
     user_prompt = f"""Subject: {body.subject}
@@ -157,13 +150,20 @@ Content Type: {body.kind}
 Generate the content now. Return ONLY the JSON object."""
 
     try:
-        response = await model.generate_content(
-            [system_prompt, user_prompt],
-            generation_config=genai.GenerationConfig(
-                temperature=0.7,
-                max_output_tokens=8192,
-                response_mime_type="application/json",
+        # 120s server-side cap (app waits 150s, nginx allows 180s) so a slow
+        # generation fails cleanly instead of the socket just dying.
+        response = await asyncio.wait_for(
+            client.aio.models.generate_content(
+                model=GEMINI_MODEL,
+                contents=user_prompt,
+                config=types.GenerateContentConfig(
+                    system_instruction=system_prompt,
+                    temperature=0.7,
+                    max_output_tokens=4096,
+                    response_mime_type="application/json",
+                ),
             ),
+            timeout=120,
         )
 
         # Parse the JSON response
@@ -173,6 +173,11 @@ Generate the content now. Return ONLY the JSON object."""
         # Validate and return
         return GenerateResponse(**data)
 
+    except asyncio.TimeoutError:
+        raise HTTPException(
+            status_code=504,
+            detail="AI generation timed out. Please try again.",
+        )
     except json.JSONDecodeError as e:
         raise HTTPException(
             status_code=502,

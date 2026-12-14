@@ -34,6 +34,9 @@ services:
       MINISTRY_KEY: ${MINISTRY_KEY}
       VENDOR_KEY: ${VENDOR_KEY}
       SEED_DEMO: ${SEED_DEMO:-0}
+      # Without this line the key in .env never reaches the api container.
+      GEMINI_API_KEY: ${GEMINI_API_KEY}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
     depends_on:
       db:
         condition: service_healthy
